@@ -15,6 +15,7 @@ import { CartModule } from './modules/cart/cart.module';
 import { CatalogModule } from './modules/catalog/catalog.module';
 import { CouponModule } from './modules/coupon/coupon.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
+import { NewsletterModule } from './modules/newsletter/newsletter.module';
 import { OrderModule } from './modules/order/order.module';
 import { ReviewModule } from './modules/review/review.module';
 import { UserModule } from './modules/user/user.module';
@@ -50,6 +51,7 @@ import { SharedModule } from './shared/shared.module';
     OrderModule,
     ReviewModule,
     DashboardModule,
+    NewsletterModule,
     GraphqlApiModule,
   ],
 })

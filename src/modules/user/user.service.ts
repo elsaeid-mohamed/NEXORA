@@ -9,6 +9,7 @@ import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import { Role } from '../../common/enums/role.enum';
 import { CloudService } from '../../shared/cloud.service';
 import { SecurityService } from '../../shared/security.service';
+import { AddAddressDto } from './dto/add-address.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { UserRepository } from './user.repository';
@@ -109,6 +110,36 @@ export class UserService {
     return { message: 'User deleted' };
   }
 
+  async addAddress(userId: string, dto: AddAddressDto) {
+    const user = await this.findExisting(userId);
+    if (dto.isDefault) {
+      user.savedAddresses.forEach((addr) => {
+        addr.isDefault = false;
+      });
+    }
+    user.savedAddresses.push({
+      label: dto.label,
+      fullName: dto.fullName,
+      phone: dto.phone,
+      addressLine: dto.addressLine,
+      city: dto.city,
+      country: dto.country,
+      postalCode: dto.postalCode,
+      isDefault: dto.isDefault ?? user.savedAddresses.length === 0,
+    } as never);
+    await user.save();
+    return this.toResponse(user);
+  }
+
+  async removeAddress(userId: string, addressId: string) {
+    const user = await this.findExisting(userId);
+    user.savedAddresses = user.savedAddresses.filter(
+      (addr) => addr._id.toString() !== addressId,
+    );
+    await user.save();
+    return this.toResponse(user);
+  }
+
   toResponse(user: UserDocument) {
     return {
       id: user.id as string,
@@ -119,6 +150,17 @@ export class UserService {
       role: user.role,
       isEmailConfirmed: user.isEmailConfirmed,
       profileImage: user.profileImage?.url ?? null,
+      savedAddresses: (user.savedAddresses ?? []).map((addr) => ({
+        id: addr._id.toString(),
+        label: addr.label,
+        fullName: addr.fullName,
+        phone: addr.phone,
+        addressLine: addr.addressLine,
+        city: addr.city,
+        country: addr.country,
+        postalCode: addr.postalCode,
+        isDefault: Boolean(addr.isDefault),
+      })),
       createdAt: user.createdAt,
     };
   }

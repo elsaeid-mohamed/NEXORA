@@ -5,6 +5,7 @@ import {
   Get,
   Param,
   Patch,
+  Post,
   Query,
   UploadedFile,
   UseInterceptors,
@@ -16,6 +17,7 @@ import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import { Role } from '../../common/enums/role.enum';
 import { UploadCleanupInterceptor } from '../../common/interceptors/upload-cleanup.interceptor';
 import { ParseObjectIdPipe } from '../../common/pipes/parse-object-id.pipe';
+import { AddAddressDto } from './dto/add-address.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { UpdateRoleDto } from './dto/update-role.dto';
@@ -51,6 +53,21 @@ export class UserController {
   @Auth()
   changePassword(@CurrentUser('id') userId: string, @Body() dto: ChangePasswordDto) {
     return this.userService.changePassword(userId, dto);
+  }
+
+  @Post('addresses')
+  @Auth()
+  addAddress(@CurrentUser('id') userId: string, @Body() dto: AddAddressDto) {
+    return this.userService.addAddress(userId, dto);
+  }
+
+  @Delete('addresses/:addressId')
+  @Auth()
+  removeAddress(
+    @CurrentUser('id') userId: string,
+    @Param('addressId', ParseObjectIdPipe) addressId: string,
+  ) {
+    return this.userService.removeAddress(userId, addressId);
   }
 
   @Get()

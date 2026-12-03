@@ -1,9 +1,40 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { AsyncModelFactory } from '@nestjs/mongoose';
-import { HydratedDocument } from 'mongoose';
+import { HydratedDocument, Types } from 'mongoose';
 import { Role } from '../../common/enums/role.enum';
 import { StoredImage, StoredImageSchema } from '../../database/stored-image.schema';
 import { SecurityService } from '../../shared/security.service';
+
+@Schema({ _id: true })
+export class SavedAddress {
+  _id: Types.ObjectId;
+
+  @Prop({ required: true, trim: true })
+  label: string;
+
+  @Prop({ required: true, trim: true })
+  fullName: string;
+
+  @Prop({ required: true, trim: true })
+  phone: string;
+
+  @Prop({ required: true, trim: true })
+  addressLine: string;
+
+  @Prop({ required: true, trim: true })
+  city: string;
+
+  @Prop({ required: true, trim: true })
+  country: string;
+
+  @Prop({ type: String, trim: true })
+  postalCode?: string;
+
+  @Prop({ default: false })
+  isDefault?: boolean;
+}
+
+const SavedAddressSchema = SchemaFactory.createForClass(SavedAddress);
 
 @Schema({ timestamps: true })
 export class User {
@@ -30,6 +61,9 @@ export class User {
 
   @Prop({ type: StoredImageSchema })
   profileImage?: StoredImage;
+
+  @Prop({ type: [SavedAddressSchema], default: [] })
+  savedAddresses: SavedAddress[];
 
   @Prop({ type: Date })
   changeCredentialsTime?: Date;
